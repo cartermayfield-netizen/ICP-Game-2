@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Computer Correlation</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html>
+<head>
+  <title>Computer Correlation</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Quicksand&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #f4e1d2, #d8a47f);
+      color: #4a3f35;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      margin-bottom: 5px;
+    }
+
+    h3 {
+      margin-top: 0;
+      color: #6b5b4d;
+    }
+
+    .card {
+      background: #fffaf3;
+      padding: 25px;
+      margin: 20px auto;
+      width: 60%;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    button {
+      background: #c97b63;
+      border: none;
+      color: white;
+      padding: 10px 15px;
+      margin: 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #a65d4d;
+      transform: scale(1.05);
+    }
+
+    #choices button {
+      display: block;
+      width: 80%;
+      margin: 10px auto;
+    }
+
+    #feedback {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    #score {
+      margin-top: 10px;
+      font-size: 18px;
+    }
+
+    a {
+      color: #7a4e3a;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Modal styling */
+    #modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+    }
+
+    #modalContent {
+      background: #fffaf3;
+      padding: 20px;
+      margin: 10% auto;
+      width: 50%;
+      border-radius: 12px;
+      text-align: left;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🌿 Computer Correlation</h1>
+<h3>By Carter Mayfield</h3>
+
+<div class="card">
+  <p><b>Instructions:</b> Match each coding term with the correct definition. 
+  Reach 10 points to win the game!</p>
+
+  <p id="question"></p>
+  <div id="choices"></div>
+  <p id="feedback"></p>
+  <p id="score"></p>
+
+  <button onclick="nextQuestion()">Next Question</button>
+  <button onclick="restartGame()">Restart</button>
+
+  <br><br>
+  <a onclick="openModal()">Read How I Built This</a>
+</div>
+
+<!-- Modal -->
+<div id="modal">
+  <div id="modalContent">
+    <h2>How I Built This</h2>
+    <p>
+      I designed this game using JavaScript arrays to store vocabulary terms and definitions.
+      The program randomly selects a term and generates multiple-choice answers.
+      Functions manage game flow, scoring, and user interaction.
+      I added a win condition at 10 correct answers and styled everything with a vintage boho theme.
+    </p>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+const terms = [
+{term:"Algorithm", def:"A step-by-step set of instructions for solving a problem."},
+{term:"Value", def:"A specific piece of data a program stores or uses."},
+{term:"Data Type", def:"The category of data a value belongs to."},
+{term:"Variable", def:"A named container in memory that stores a value that can change."},
+{term:"List", def:"An ordered collection of values stored under a single variable name."},
+{term:"Index", def:"The position number used to access an element in a list, starting at 0."},
+{term:"Expression", def:"A combination of values and operators that produces a single result."},
+{term:"% (Modulus)", def:"Returns the remainder left over after division."},
+{term:"Condition", def:"A true or false question that controls what code runs."},
+{term:"Conditional Statement", def:"Code that runs different instructions depending on a condition."},
+{term:"Function", def:"A named, reusable block of code that performs a specific task."},
+{term:"Event", def:"An action that triggers code to run."},
+{term:"Comment", def:"A note written in code that the program ignores."},
+{term:"Debugging", def:"The process of finding and fixing errors in code."}
+];
+
+let current;
+let score = 0;
+let answered = false;
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function nextQuestion() {
+  if (score >= 10) {
+    document.getElementById("question").textContent = "🎉 You Win!";
+    document.getElementById("choices").innerHTML = "";
+    return;
+  }
+
+  answered = false;
+  document.getElementById("feedback").textContent = "";
+
+  current = terms[Math.floor(Math.random() * terms.length)];
+
+  document.getElementById("question").textContent =
+    "What is: " + current.term + "?";
+
+  let choices = [current.def];
+
+  while (choices.length < 4) {
+    let rand = terms[Math.floor(Math.random() * terms.length)].def;
+    if (!choices.includes(rand)) choices.push(rand);
+  }
+
+  choices = shuffle(choices);
+
+  let choicesDiv = document.getElementById("choices");
+  choicesDiv.innerHTML = "";
+
+  choices.forEach(choice => {
+    let btn = document.createElement("button");
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(choice);
+    choicesDiv.appendChild(btn);
+  });
+
+  updateScore();
+}
+
+function checkAnswer(choice) {
+  if (answered) return;
+  answered = true;
+
+  if (choice === current.def) {
+    document.getElementById("feedback").textContent = "✨ Correct!";
+    score++;
+  } else {
+    document.getElementById("feedback").textContent =
+      "❌ Correct answer: " + current.def;
+  }
+
+  updateScore();
+
+  if (score >= 10) {
+    document.getElementById("question").textContent = "🌿 You Win!";
+    document.getElementById("choices").innerHTML = "";
+  }
+}
+
+function updateScore() {
+  document.getElementById("score").textContent = "Score: " + score + " / 10";
+}
+
+function restartGame() {
+  score = 0;
+  nextQuestion();
+}
+
+function openModal() {
+  document.getElementById("modal").style.display = "block";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+nextQuestion();
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
